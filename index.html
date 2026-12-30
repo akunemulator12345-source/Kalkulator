@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Kalkulator Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#18263b;--key:#223149;--text:#f4f7fb;--muted:#91a2b9;--accent:#65e0bd;--line:#2a3b54;--danger:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#19344a 0,transparent 34%),var(--bg);font:15px Inter,system-ui,sans-serif;color:var(--text);min-height:100vh;padding:24px}
+body.light{color-scheme:light;--bg:#edf2f8;--panel:#fff;--panel2:#f3f6fb;--key:#e8eef6;--text:#172338;--muted:#61738b;--accent:#087f68;--line:#d9e2ed;--danger:#cf4055;background:radial-gradient(circle at 10% 0%,#d2e9ee 0,transparent 34%),var(--bg)}
+button{font:inherit;border:0;cursor:pointer;color:inherit}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:1100px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#092019;display:grid;place-items:center;font-size:23px;font-weight:900}.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px}.tool{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}.calculator,.side{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 60px #0002}.screen{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;min-height:125px;display:flex;flex-direction:column;justify-content:space-between}.screen-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.expression{width:100%;background:transparent;border:0;color:var(--text);font-size:clamp(20px,4vw,30px);text-align:right;outline:0;padding:12px 0 4px}.result{text-align:right;font-size:clamp(27px,5vw,39px);font-weight:700;overflow-wrap:anywhere;color:var(--accent);min-height:45px}.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}.small{padding:8px 11px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--muted)}.small.active{color:var(--accent);border-color:var(--accent)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.key{min-height:54px;border-radius:13px;background:var(--key);font-size:17px;font-weight:600;transition:transform .08s,filter .12s}.key:active{transform:scale(.96)}.key.fn{font-size:14px;color:var(--accent)}.key.op{background:#29445a;color:#a8d9ee}.key.clear{color:var(--danger)}.key.equal{background:var(--accent);color:#092019;font-size:22px}.key.wide{grid-column:span 2}
+.side h2{font-size:15px;margin:0 0 12px}.side-head{display:flex;justify-content:space-between;align-items:center}.history{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto}.history-item{padding:11px;border-radius:12px;background:var(--panel2);cursor:pointer;border:1px solid transparent}.history-item:hover{border-color:var(--accent)}.history-expr{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.history-result{font-weight:650;text-align:right;margin-top:5px}.empty{color:var(--muted);font-size:13px;padding:22px 8px;text-align:center}.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:15px 0}.memory button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 2px;font-size:12px}.section-label{font-size:11px;letter-spacing:.12em;color:var(--muted);margin:18px 0 9px}.convert{display:grid;gap:8px}.convert select,.convert input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:17px}
+@media(max-width:760px){body{padding:13px}.layout{grid-template-columns:1fr}.calculator,.side{padding:14px;border-radius:18px}.side{order:2}.keys{gap:7px}.key{min-height:51px}.side .history{max-height:220px}.brand p{display:none}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="brand"><div class="logo">∑</div><div><h1>Kalkulator Pro</h1><p>Kalkulator lengkap untuk kebutuhan sehari-hari dan ilmiah</p></div></div><div class="top-actions"><button class="tool" id="themeBtn" title="Ubah tema">☼ Tema</button><button class="tool" id="copyBtn" title="Salin hasil">▢ Salin</button></div></header>
+<div class="layout"><section class="calculator">
+<div class="screen"><div class="screen-meta"><span id="modeLabel">SCIENTIFIC · DEG</span><span id="status">Siap digunakan</span></div><input id="expression" class="expression" aria-label="Ekspresi" placeholder="Masukkan perhitungan…" autocomplete="off" spellcheck="false"><div class="result" id="result">0</div></div>
+<div class="toolbar"><button class="small active" id="degBtn">DEG</button><button class="small" id="radBtn">RAD</button><button class="small" id="sciBtn">Ilmiah: ON</button><button class="small" id="backBtn">⌫ Hapus</button><button class="small" id="clearBtn">AC</button></div>
+<div class="memory"><button data-action="mc">MC</button><button data-action="mr">MR</button><button data-action="mplus">M+</button><button data-action="mminus">M−</button></div>
+<div class="keys" id="keys">
+<button class="key fn sci" data-insert="sin(">sin</button><button class="key fn sci" data-insert="cos(">cos</button><button class="key fn sci" data-insert="tan(">tan</button><button class="key fn sci" data-insert="log(">log</button><button class="key fn sci" data-insert="ln(">ln</button>
+<button class="key fn sci" data-insert="asin(">sin⁻¹</button><button class="key fn sci" data-insert="acos(">cos⁻¹</button><button class="key fn sci" data-insert="atan(">tan⁻¹</button><button class="key fn sci" data-insert="sqrt(">√</button><button class="key fn sci" data-insert="cbrt(">∛</button>
+<button class="key fn sci" data-insert="(">(</button><button class="key fn sci" data-insert=")">)</button><button class="key fn sci" data-insert="pi">π</button><button class="key fn sci" data-insert="e">e</button><button class="key fn sci" data-insert="^">xʸ</button>
+<button class="key fn sci" data-insert="!">x!</button><button class="key fn sci" data-insert="abs(">abs</button><button class="key fn sci" data-insert="round(">round</button><button class="key fn sci" data-insert="floor(">floor</button><button class="key fn sci" data-insert="ceil(">ceil</button>
+<button class="key clear" data-action="clear">C</button><button class="key" data-insert="(">(</button><button class="key" data-insert=")">)</button><button class="key op" data-insert="%">%</button><button class="key op" data-insert="/">÷</button>
+<button class="key" data-insert="7">7</button><button class="key" data-insert="8">8</button><button class="key" data-insert="9">9</button><button class="key op" data-insert="*">×</button><button class="key op" data-insert="-">−</button>
+<button class="key" data-insert="4">4</button><button class="key" data-insert="5">5</button><button class="key" data-insert="6">6</button><button class="key op" data-insert="+">+</button><button class="key op" data-insert="^2">x²</button>
+<button class="key" data-insert="1">1</button><button class="key" data-insert="2">2</button><button class="key" data-insert="3">3</button><button class="key" data-insert="0">0</button><button class="key" data-insert=".">.</button>
+<button class="key wide" data-insert="00">00</button><button class="key" data-action="sign">±</button><button class="key equal wide" data-action="equals">=</button>
+</div><div class="foot">Tip: gunakan keyboard untuk mengetik · Enter untuk menghitung · Esc untuk reset</div>
+</section>
+<aside class="side"><div class="side-head"><h2>Riwayat perhitungan</h2><button class="small" id="historyClear">Hapus</button></div><div class="history" id="history"><div class="empty">Belum ada riwayat.</div></div>
+<div class="section-label">KONVERSI SATUAN</div><div class="convert"><select id="unitType"><option value="length">Panjang</option><option value="weight">Berat</option><option value="temp">Suhu</option></select><input id="unitInput" type="number" value="1" aria-label="Nilai konversi"><select id="unitFrom"></select><div style="text-align:center;color:var(--muted)">↓ hasil konversi ↓</div><select id="unitTo"></select><div class="result" style="font-size:25px" id="unitResult">100 cm</div></div>
+</aside></div></main>
+<script>
+const $=id=>document.getElementById(id), expr=$('expression'), result=$('result');let angle='DEG',scientific=true,memory=0,lastAnswer=0,history=[];
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error('Faktorial hanya untuk bilangan bulat 0–170');let v=1;for(let i=2;i<=n;i++)v*=i;return v}
+function evaluate(source){
+ let s=source.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/Ans/g,String(lastAnswer));
+ const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-zA-Z]+|[()+\-*/%^!,]/gy);let pos=0;
+ const raw=s.replace(/\s/g,'');if(!raw)return 0;let consumed=tokens?tokens.join(''):'';
+ if(consumed!==raw)throw Error('Ekspresi mengandung karakter tidak valid');
+ const peek=()=>tokens[pos],take=()=>tokens[pos++];
+ function primary(){let t=take();if(t===undefined)throw Error('Ekspresi belum lengkap');
+  if(t==='+')return primary();if(t==='-')return -primary();
+  if(t==='('){let v=add();if(take()!==')')throw Error('Kurung belum lengkap');return v}
+  if(/^\d/.test(t)||t[0]==='.')return Number(t);
+  if(t==='pi')return Math.PI;if(t==='e')return Math.E;
+  if(/^[a-z]+$/i.test(t)){if(t==='Ans')return lastAnswer; if(t==='sqrt'||t==='cbrt'||t==='abs'||t==='round'||t==='floor'||t==='ceil'||t==='log'||t==='ln'||t==='sin'||t==='cos'||t==='tan'||t==='asin'||t==='acos'||t==='atan'){if(take()!=='(')throw Error('Fungsi '+t+' membutuhkan tanda kurung');let x=add();if(take()!==')')throw Error('Kurung fungsi belum lengkap');let a=angle==='DEG'?Math.PI/180:1;let f={sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,round:Math.round,floor:Math.floor,ceil:Math.ceil,log:Math.log10,ln:Math.log,sin:v=>Math.sin(v*a),cos:v=>Math.cos(v*a),tan:v=>Math.tan(v*a),asin:v=>Math.asin(v)/a,acos:v=>Math.acos(v)/a,atan:v=>Math.atan(v)/a}[t];let out=f(x);if(!Number.isFinite(out))throw Error('Hasil tidak terdefinisi');return out}throw Error('Fungsi tidak dikenal: '+t)}
+  throw Error('Token tidak valid: '+t)}
+ function postfix(){let v=primary();while(peek()==='!'){take();v=factorial(v)}return v}
+ function power(){let v=postfix();if(peek()==='^'){take();v=Math.pow(v,unary())}return v}
+ function unary(){if(peek()==='+'){take();return unary()}if(peek()==='-'){take();return -unary()}return power()}
+ function mul(){let v=unary();while(['*','/','%'].includes(peek())){let op=take(),r=unary();v=op==='*'?v*r:op==='/'?v/r:v%r}return v}
+ function add(){let v=mul();while(peek()==='+'||peek()==='-'){let op=take(),r=mul();v=op==='+'?v+r:v-r}return v}
+ let value=add();if(pos<tokens.length)throw Error('Operator atau tanda kurung tidak sesuai');if(!Number.isFinite(value))throw Error('Hasil tidak terdefinisi');return value;
+}
+function format(n){return Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10})}
+function calculate(){try{let v=evaluate(expr.value);result.textContent=format(v);$('status').textContent='Perhitungan berhasil';return v}catch(e){result.textContent='—';$('status').textContent=e.message;return null}}
+function insert(v){let a=expr.selectionStart??expr.value.length,b=expr.selectionEnd??a;expr.value=expr.value.slice(0,a)+v+expr.value.slice(b);expr.focus();expr.setSelectionRange(a+v.length,a+v.length);calculate()}
+function addHistory(e,v){history.unshift({e,v});history=history.slice(0,30);renderHistory()}
+function renderHistory(){let el=$('history');el.innerHTML='';if(!history.length){el.innerHTML='<div class="empty">Belum ada riwayat.</div>';return}history.forEach(h=>{let d=document.createElement('div');d.className='history-item';let a=document.createElement('div');a.className='history-expr';a.textContent=h.e;let b=document.createElement('div');b.className='history-result';b.textContent='= '+format(h.v);d.append(a,b);d.onclick=()=>{expr.value=h.e;calculate()};el.append(d)})}
+function equals(){let e=expr.value,v=calculate();if(v!==null){lastAnswer=v;addHistory(e,v)}}
+$('keys').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.insert!==undefined)insert(b.dataset.insert);if(b.dataset.action==='clear'){expr.value='';calculate()}if(b.dataset.action==='equals')equals();if(b.dataset.action==='sign'){expr.value=expr.value?'-('+expr.value+')':'-';calculate()}});
+$('backBtn').onclick=()=>{let p=expr.selectionStart??expr.value.length;if(p>0){expr.value=expr.value.slice(0,p-1)+expr.value.slice(expr.selectionEnd??p);expr.setSelectionRange(p-1,p-1);calculate();expr.focus()}};
+$('clearBtn').onclick=()=>{expr.value='';result.textContent='0';$('status').textContent='Siap digunakan'};
+$('degBtn').onclick=()=>setAngle('DEG');$('radBtn').onclick=()=>setAngle('RAD');function setAngle(a){angle=a;$('degBtn').classList.toggle('active',a==='DEG');$('radBtn').classList.toggle('active',a==='RAD');$('modeLabel').textContent='SCIENTIFIC · '+a;calculate()}
+$('sciBtn').onclick=()=>{scientific=!scientific;document.querySelectorAll('.sci').forEach(x=>x.style.display=scientific?'':'none');$('sciBtn').textContent='Ilmiah: '+(scientific?'ON':'OFF')};
+document.querySelectorAll('[data-action^="m"]').forEach(b=>b.onclick=()=>{let v=calculate();if(b.dataset.action==='mc')memory=0;if(b.dataset.action==='mr')insert(String(memory));if(b.dataset.action==='mplus'&&v!==null)memory+=v;if(b.dataset.action==='mminus'&&v!==null)memory-=v;$('status').textContent='Memori: '+format(memory)});
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');$('themeBtn').textContent=document.body.classList.contains('light')?'☾ Tema':'☼ Tema'};
+$('copyBtn').onclick=async()=>{let v=calculate();if(v!==null){try{await navigator.clipboard.writeText(String(v));$('status').textContent='Hasil disalin'}catch{$('status').textContent='Clipboard tidak tersedia'}}};
+$('historyClear').onclick=()=>{history=[];renderHistory()};
+expr.addEventListener('input',calculate);expr.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();equals()}if(e.key==='Escape')$('clearBtn').click()});
+const units={length:{m:1,km:1000,cm:.01,mm:.001,inch:.0254,ft:.3048},weight:{kg:1,g:.001,mg:.000001,lb:.45359237,oz:.0283495231},temp:{C:1,F:1,K:1}};
+function fillUnits(){let type=$('unitType').value,keys=Object.keys(units[type]);$('unitFrom').innerHTML='';$('unitTo').innerHTML='';keys.forEach(k=>{$('unitFrom').add(new Option(k,k));$('unitTo').add(new Option(k,k))});$('unitTo').value=keys[1]||keys[0];convert()}
+function convert(){let type=$('unitType').value,v=Number($('unitInput').value),from=$('unitFrom').value,to=$('unitTo').value;if(!Number.isFinite(v)){ $('unitResult').textContent='—';return}let out;if(type==='temp'){let c=from==='C'?v:from==='F'?(v-32)*5/9:v-273.15;out=to==='C'?c:to==='F'?c*9/5+32:c+273.15}else out=v*units[type][from]/units[type][to];$('unitResult').textContent=format(out)+' '+to}
+$('unitType').onchange=fillUnits;['unitInput','unitFrom','unitTo'].forEach(id=>$(id).addEventListener('input',convert));fillUnits();calculate();
+</script></body></html>
